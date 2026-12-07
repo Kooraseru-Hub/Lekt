@@ -12,8 +12,9 @@ test("all Cloudflare preview transports use the shared secret without changing t
 });
 test("the PR build does not receive publication credentials and only trusted default-branch CI verifies the App",()=>{
  const review=workflow("review");
- const job=workflow("source").split("\n  shared-app:\n")[1].split("\n  report:\n")[0];
- for(const condition of ["needs: required"])assert.ok(job.includes(condition));
+ const job=workflow("source").split("\n  shared-app:\n")[1].split("\n  destinations:\n")[0];
+ assert.match(job,/needs: \[required, destinations\]/);
+ assert.match(job,/needs\.destinations\.outputs\.previews == 'true'/);
  assert.match(job,/uses: actions\/create-github-app-token@[a-f0-9]{40}/);
  assert.match(job,/private-key: \$\{\{ secrets\.APP_PRIVATE_KEY \}\}/);
  assert.match(job,/permission-metadata: read/);

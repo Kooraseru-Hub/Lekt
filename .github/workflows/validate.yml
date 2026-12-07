@@ -24,8 +24,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'
+      - id: capabilities
+        run: python3 .github/components/distribution/source-targets.py
       - run: node dependencies/packages/core/dependencyLoader/index.ts
       - name: validate publication configuration and schemas
+        env:
+          CI_DOCUMENTATION: ${{ steps.capabilities.outputs.documentation }}
         run: |
           node .github/components/quality/setup/publicationConfig.cjs
           node --test .github/components/quality/setup/publicationConfig.test.cjs
