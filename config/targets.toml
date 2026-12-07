@@ -23,3 +23,9 @@ shared = true
 pull_requests = true
 branches = true
 retention_days = 14
+
+[ci.capabilities]
+documentation = false
+branches = false
+roblox = false
+benchmarks = false
