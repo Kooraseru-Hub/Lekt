@@ -12,30 +12,9 @@ on:
         type: string
         default: ''
       confirm_publication:
-        description: Authorize live releases, branches, Pages or storage
+        description: Authorize live GitHub releases
         type: boolean
         default: false
-      record:
-        description: Optional external publication record basename (auto-select one enabled record)
-        type: string
-        default: ''
-      confirm_external:
-        description: Permit live Roblox or DevForum publication (otherwise rehearsal)
-        type: boolean
-        default: false
-      devforum_snapshot:
-        description: Approved existing post digest from a DevForum rehearsal
-        type: string
-        default: ''
-    secrets:
-      RCLONE_OAUTH:
-        required: false
-      RCLONE_CLIENT_SECRET:
-        required: false
-      ROBLOX_API_KEY:
-        required: false
-      DEVFORUM_USER_API_KEY:
-        required: false
 permissions:
   contents: read
 concurrency:
@@ -69,7 +48,7 @@ jobs:
   authorize:
     name: authorize publication
     needs: required
-    if: inputs.target != 'rehearse' && (inputs.confirm_publication || inputs.confirm_external)
+    if: inputs.target != 'rehearse' && inputs.confirm_publication
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -136,7 +115,6 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
           TARGET: ${{ inputs.target }}
           CONFIRMED: ${{ inputs.confirm_publication }}
-          EXTERNAL: ${{ inputs.confirm_external }}
         run: |
           set -euo pipefail
           selected=(required)

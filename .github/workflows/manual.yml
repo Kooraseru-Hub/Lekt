@@ -15,23 +15,10 @@ on:
         description: Confirm live GitHub publication, storage, or maintenance
         type: boolean
         default: false
-      confirm_external:
-        description: Confirm external publication
-        type: boolean
-        default: false
-      record:
-        description: External publication record basename
-        type: string
-      devforum_snapshot:
-        description: Approved DevForum snapshot digest
-        type: string
       pr:
         description: PR number for feedback or summary preview
         type: number
         default: 0
-      preview_branch:
-        description: Branch name for preview or retirement
-        type: string
       ci_run:
         description: Optional PR CI run ID for feedback recovery or summary preview
         type: string
@@ -47,9 +34,6 @@ jobs:
       target: ${{ inputs.target }}
       revision: ${{ inputs.revision }}
       confirm_publication: ${{ inputs.confirm_publication }}
-      confirm_external: ${{ inputs.confirm_external }}
-      record: ${{ inputs.record }}
-      devforum_snapshot: ${{ inputs.devforum_snapshot }}
   maintenance:
     if: contains(fromJSON('["maintenance-rehearse","labels","milestones"]'), inputs.target)
     uses: ./.github/workflows/maintenance.yml

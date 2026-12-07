@@ -47,7 +47,7 @@ test("the workflow entry points match the four lifecycles",()=>{
  const files=fs.readdirSync(path.join(root,".github/workflows")).filter(x=>x.endsWith(".yml"));
  const entrypoints=files.filter(x=>/^  (push|pull_request|pull_request_target|workflow_run|release|workflow_dispatch):/m.test(workflow(x.slice(0,-4))));
  assert.deepEqual(entrypoints,["ci.yml","manual.yml","review.yml","source.yml"]);
- for(const name of ["validate","build","github","maintenance","preview","publish","benchmark-access"]){
+ for(const name of ["validate","build","github","maintenance","preview","publish"]){
   assert.match(workflow(name),/^  workflow_call:/m);
  }
  for(const name of ["validate","build"])assert.doesNotMatch(workflow(name),/secrets\.(APP_PRIVATE_KEY|CLOUDFLARE_PAGES_API_TOKEN)/);
@@ -59,14 +59,13 @@ test("the workflow entry points match the four lifecycles",()=>{
  assert.match(review,/workflows: \[CI, PR-Update, Pull Request\]/);
  assert.match(review,/resolve\.cjs closed/);
  assert.doesNotMatch(review,/pull_request_target:/);
- assert.match(review,/retire-benchmark-artifacts:\s*\n[\s\S]*?needs: resolve-closure/);
  assert.match(review,/REQUEST_SHA: \$\{\{ needs\.resolve-closure\.outputs\.sha \}\}/);
  assert.match(review,/ref: \$\{\{ github\.sha \}\}/);
  assert.doesNotMatch(review,/ref: \$\{\{ github\.event\.pull_request\.head/);
  assert.match(manual,/^  workflow_dispatch:/m);
- for(const name of ["maintenance","preview","publish","repair-feedback"])assert.ok(manual.includes("uses: ./.github/workflows/"+name+".yml"));
+ for(const name of ["maintenance","publish","repair-feedback"])assert.ok(manual.includes("uses: ./.github/workflows/"+name+".yml"));
  assert.match(source,/^  push:\n    branches: \[source\]/m);
- assert.match(source,/needs: \[required, shared-app, destinations, benchmark\]/);
+ assert.match(source,/needs: \[required, shared-app, destinations\]/);
  assert.match(source,/target: source[\s\S]*revision: \$\{\{ github\.sha \}\}/);
  assert.match(source,/CODE_WARNINGS.*needs\.validate\.outputs\.code_warnings/);
  assert.match(workflow("github"),/SOURCE_TARGETS/);
@@ -93,39 +92,6 @@ test("source and publish call reusable stages directly without nesting CI",()=>{
 
 require("../../.github/components/quality/code-review/app-installation.test.cjs");
 
-test("persistent storage is an explicit accepted-branch operation, not a prerequisite for ordinary CI",()=>{
- const publish=workflow("publish"),storage=publish.split("\n  storage:\n")[1].split("\n  report:\n")[0];
- assert.match(storage,/inputs\.target == 'storage'/);
- assert.match(storage,/github\.ref_name == github\.event\.repository\.default_branch/);
- assert.match(storage,/needs: authorize/);
- assert.match(storage,/RCLONE_OAUTH: \$\{\{ secrets\.RCLONE_OAUTH \}\}/);
- assert.match(storage,/name: persistent-storage-receipt/);
- assert.doesNotMatch(storage,/rclone (?:sync|purge|delete)|GITHUB_STEP_SUMMARY/);
- for(const name of ["ci","build","validate","review","preview"])assert.doesNotMatch(workflow(name),/RCLONE_OAUTH|RCLONE_CLIENT_SECRET/);
-});
-
-
-test("external publication has explicit confirmation and protected credential jobs",()=>{
- const publish=workflow("publish");
- const rehearsal=publish.split("\n  external-rehearsal:\n")[1].split("\n  roblox:\n")[0];
- const roblox=publish.split("\n  roblox:\n")[1].split("\n  devforum:\n")[0];
- const devforum=publish.split("\n  devforum:\n")[1].split("\n  report:\n")[0];
- assert.doesNotMatch(rehearsal,/secrets\./);
- for(const job of [roblox,devforum]){
-  assert.match(job,/inputs\.confirm_external/);
-  assert.match(job,/github\.ref_name == github\.event\.repository\.default_branch/);
-  assert.match(job,/needs: \[required, authorize, external-rehearsal\]/);
- }
- assert.match(roblox,/environment: roblox-publish/);
- assert.match(devforum,/environment: ci-devforum/);
- for(const name of ["ci","build","validate","preview"])assert.doesNotMatch(workflow(name),/secrets\.(ROBLOX_API_KEY|DEVFORUM_USER_API_KEY)/);
- const review=workflow("review");
- const benchmark=review.split("\n  pr-benchmark:\n")[1].split("\n  preview:\n")[0];
- assert.doesNotMatch(review.replace(benchmark,""),/secrets\.(ROBLOX_API_KEY|DEVFORUM_USER_API_KEY)/);
- assert.doesNotMatch(benchmark,/DEVFORUM_USER_API_KEY|secrets: inherit/);
-});
-
-
 test("trusted summary and preview writers use the same scoped App identity",()=>{
  for(const [name,slug] of [["review","SUMMARY_APP_SLUG"],["review","PREVIEW_APP_SLUG"],["preview","PREVIEW_APP_SLUG"]]){
   const source=workflow(name);
@@ -138,32 +104,6 @@ test("trusted summary and preview writers use the same scoped App identity",()=>
  assert.match(workflow("review"),/GH_READ_TOKEN: \$\{\{ github\.token \}\}/);
  assert.doesNotMatch(workflow("ci"),/create-github-app-token/);
 });
-test("automatic benchmark credentials are confined to a protected accepted-source reusable job",()=>{
- const source=workflow("source");
- const benchmark=source.split("\n  benchmark:\n")[1].split("\n  report:\n")[0];
- const remaining=source.replace("\n  benchmark:\n"+benchmark,"");
- assert.match(source,/^  push:\n    branches: \[source\]/m);
- assert.match(benchmark,/needs: required/);
- assert.match(benchmark,/if: github\.ref_name == github\.event\.repository\.default_branch/);
- assert.match(benchmark,/uses: \.\/\.github\/workflows\/benchmark\.yml/);
- assert.match(benchmark,/contents: read/);
- assert.match(benchmark,/ROBLOX_API_KEY: \$\{\{ secrets\.ROBLOX_API_KEY \}\}/);
- assert.match(benchmark,/RCLONE_OAUTH: \$\{\{ secrets\.RCLONE_OAUTH \}\}/);
- assert.match(benchmark,/RCLONE_CLIENT_SECRET: \$\{\{ secrets\.RCLONE_CLIENT_SECRET \}\}/);
- assert.doesNotMatch(remaining,/RCLONE_OAUTH|RCLONE_CLIENT_SECRET|secrets\.(ROBLOX_API_KEY|DEVFORUM_USER_API_KEY)/);
- assert.doesNotMatch(benchmark,/DEVFORUM_USER_API_KEY|secrets: inherit/);
- const reusable=workflow("benchmark");
- assert.match(reusable,/^  workflow_call:/m);
- assert.doesNotMatch(reusable,/^  (pull_request|pull_request_target|workflow_run):/m);
- assert.match(reusable,/environment: roblox-test/);
- assert.match(reusable,/github\.ref_name == github\.event\.repository\.default_branch/);
- assert.match(reusable,/github\.event_name == 'push'/);
- assert.match(reusable,/needs\.validate\.result == 'success'/);
- assert.match(reusable,/inputs\.confirm_private_destination/);
- assert.match(reusable,/node \.github\/components\/quality\/benchmark\/paired\.cjs source/);
- assert.match(reusable,/persist-credentials: false/);
-});
-
 test("manual repair cannot inherit privileged automatic benchmark or retirement permissions",()=>{
  const review=workflow("review"),repair=workflow("repair-feedback"),manual=workflow("manual");
  assert.doesNotMatch(review,/^  workflow_call:/m);
@@ -174,4 +114,13 @@ test("manual repair cannot inherit privileged automatic benchmark or retirement 
  const caller=manual.split("\n  repair:\n")[1].split(/\n  [a-z][a-z-]*:/)[0];
  assert.match(caller,/uses: \.\/\.github\/workflows\/repair-feedback\.yml/);
  assert.doesNotMatch(caller,/actions: write|statuses: write/);
+});
+
+test("Lekt only exposes release publication and has no benchmark jobs",()=>{
+ for(const name of ["ci","source","review","manual","github"])assert.doesNotMatch(workflow(name),/^  (?:paired-luau|benchmark[^:]*|pr-benchmark|retire-benchmark-artifacts):/m);
+ const config=fs.readFileSync(path.join(root,"config/targets.toml"),"utf8");
+ assert.match(config,/targets = \["releases"\]/);
+ assert.equal(fs.existsSync(path.join(root,"config/branches/main.toml")),false);
+ assert.doesNotMatch(workflow("github"),/^  (?:branches|pages|pages-artifact):/m);
+ assert.doesNotMatch(workflow("publish"),/^  (?:storage|roblox|devforum|external-rehearsal):/m);
 });

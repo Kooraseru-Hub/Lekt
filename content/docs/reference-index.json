@@ -1,4 +1,5 @@
 {
+  "$schema": "../../schemas/content/reference-index.schema.json",
   "libraries": [
     {
       "name": "Lekt",
