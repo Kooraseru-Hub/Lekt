@@ -12,8 +12,8 @@ repository = "current"
 # organization = "example-org"
 
 [github.source_publication]
-# This starter has releases and a generated branch, but GitHub Pages is opt-in.
-targets = ["releases", "branches"]
+# Publish GitHub releases only.
+targets = ["releases"]
 
 # Cloudflare Pages is the only preview host; ci/run-preview-* refs are temporary.
 [github.previews]

@@ -1,22 +1,22 @@
 name: Manual
-run-name: "${{ inputs.target == 'pr-benchmark' && format('PR benchmark #{0} · {1}', inputs.pr, inputs.revision) || format('Manual · {0}', inputs.target) }}"
+run-name: "Manual · ${{ inputs.target }}"
 on:
   workflow_dispatch:
     inputs:
       target:
         description: Operation to run
         type: choice
-        options: [rehearse, releases, branches, pages, storage, roblox, devforum, maintenance-rehearse, labels, milestones, pr, branch, delete-pr, delete-branch, repair-pr-feedback, preview-pr-summary, benchmark, pr-benchmark]
+        options: [rehearse, releases, maintenance-rehearse, labels, milestones, repair-pr-feedback, preview-pr-summary]
         default: rehearse
       revision:
-        description: Exact current source SHA for publication, or reviewed candidate SHA for a PR benchmark
+        description: Exact current source SHA for publication
         type: string
       confirm_publication:
         description: Confirm live GitHub publication, storage, or maintenance
         type: boolean
         default: false
       confirm_external:
-        description: Confirm live Roblox or DevForum publication, or a private cloud benchmark
+        description: Confirm external publication
         type: boolean
         default: false
       record:
@@ -26,7 +26,7 @@ on:
         description: Approved DevForum snapshot digest
         type: string
       pr:
-        description: PR number for preview, feedback or a paired benchmark
+        description: PR number for feedback or summary preview
         type: number
         default: 0
       preview_branch:
@@ -35,19 +35,14 @@ on:
       ci_run:
         description: Optional PR CI run ID for feedback recovery or summary preview
         type: string
-      benchmark_run:
-        description: Optional prior benchmark run ID for the summary preview
-        type: string
 permissions: {}
 jobs:
   publish:
-    if: contains(fromJSON('["rehearse","releases","branches","pages","storage","roblox","devforum"]'), inputs.target)
+    if: contains(fromJSON('["rehearse","releases"]'), inputs.target)
     uses: ./.github/workflows/publish.yml
     permissions:
       actions: read
       contents: write
-      pages: write
-      id-token: write
     with:
       target: ${{ inputs.target }}
       revision: ${{ inputs.revision }}
@@ -55,11 +50,6 @@ jobs:
       confirm_external: ${{ inputs.confirm_external }}
       record: ${{ inputs.record }}
       devforum_snapshot: ${{ inputs.devforum_snapshot }}
-    secrets:
-      RCLONE_OAUTH: ${{ secrets.RCLONE_OAUTH }}
-      RCLONE_CLIENT_SECRET: ${{ secrets.RCLONE_CLIENT_SECRET }}
-      ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
-      DEVFORUM_USER_API_KEY: ${{ secrets.DEVFORUM_USER_API_KEY }}
   maintenance:
     if: contains(fromJSON('["maintenance-rehearse","labels","milestones"]'), inputs.target)
     uses: ./.github/workflows/maintenance.yml
@@ -71,20 +61,6 @@ jobs:
       target: ${{ inputs.target == 'maintenance-rehearse' && 'rehearse' || inputs.target }}
       revision: ${{ inputs.revision }}
       confirm: ${{ inputs.confirm_publication }}
-  preview:
-    if: contains(fromJSON('["pr","branch","delete-pr","delete-branch"]'), inputs.target)
-    uses: ./.github/workflows/preview.yml
-    permissions:
-      actions: read
-      contents: read
-      pull-requests: write
-    with:
-      preview_kind: ${{ inputs.target }}
-      preview_pr: ${{ inputs.pr }}
-      preview_branch: ${{ inputs.preview_branch }}
-    secrets:
-      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
-      CLOUDFLARE_PAGES_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
   repair:
     if: inputs.target == 'repair-pr-feedback'
     uses: ./.github/workflows/repair-feedback.yml
@@ -97,48 +73,6 @@ jobs:
       ci_run: ${{ inputs.ci_run }}
     secrets:
       APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
-  benchmark:
-    if: inputs.target == 'benchmark'
-    uses: ./.github/workflows/benchmark.yml
-    permissions:
-      contents: read
-    with:
-      confirm_private_destination: ${{ inputs.confirm_external }}
-    secrets:
-      ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
-      RCLONE_OAUTH: ${{ secrets.RCLONE_OAUTH }}
-      RCLONE_CLIENT_SECRET: ${{ secrets.RCLONE_CLIENT_SECRET }}
-  benchmark-access:
-    name: Benchmark Access
-    if: inputs.target == 'pr-benchmark'
-    uses: ./.github/workflows/benchmark-access.yml
-    permissions:
-      actions: read
-      contents: read
-      pull-requests: read
-    with:
-      pr: ${{ format('{0}', inputs.pr) }}
-      head: ${{ inputs.revision }}
-  pr-benchmark:
-    name: Paired Roblox benchmark
-    needs: benchmark-access
-    if: inputs.target == 'pr-benchmark' && needs.benchmark-access.outputs.allowed == 'true'
-    concurrency:
-      group: pr-benchmark-${{ inputs.pr }}
-      queue: max
-      cancel-in-progress: false
-    uses: ./.github/workflows/pr-benchmark.yml
-    permissions:
-      actions: read
-      contents: read
-      pull-requests: read
-      statuses: write
-    with:
-      pr: ${{ format('{0}', inputs.pr) }}
-      base: ${{ needs.benchmark-access.outputs.base }}
-      head: ${{ needs.benchmark-access.outputs.head }}
-    secrets:
-      ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
   preview-pr-summary:
     name: Preview PR summary without posting
     if: inputs.target == 'preview-pr-summary'
@@ -156,19 +90,12 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '24'
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: Kooraseru-Hub/Template
-          ref: 199882ba85883940f9f4f3bbcea88f7083d7adfe
-          path: build/benchmark-template
-          persist-credentials: false
       - run: node dependencies/packages/core/dependencyLoader/index.ts --only tools.reporting
       - name: Render PR summary using this workflow branch
         env:
           GH_TOKEN: ${{ github.token }}
           SUMMARY_PR: ${{ inputs.pr }}
           SUMMARY_CI_RUN: ${{ inputs.ci_run }}
-          SUMMARY_BENCHMARK_RUN: ${{ inputs.benchmark_run }}
         run: node .github/components/quality/code-review/preview-summary.cjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

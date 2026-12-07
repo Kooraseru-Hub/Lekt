@@ -4,12 +4,9 @@
   "images": "content/images",
   "theme": "content/theme.css",
   "navigation": "config/publishing/pages/navigation.json",
-  "title": "Template",
+  "title": "Lekt",
   "locales": [
-    "en",
-    "ja-JP",
-    "es-ES",
-    "pt-BR"
+    "en"
   ],
-  "autoTranslate": true
+  "autoTranslate": false
 }

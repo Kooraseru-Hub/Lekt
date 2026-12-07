@@ -19,19 +19,12 @@
       "label": "Publish accepted source",
       "jobName": "Publish accepted source"
     },
-    "benchmark": {
-      "label": "Benchmark",
-      "jobName": "Benchmark"
-    },
     "shared-app": {
       "label": "Shared credentials",
       "jobName": "verify shared credentials"
     }
   },
   "repairs": {
-    "Benchmark": {
-      "failure": "Inspect benchmark setup, private Roblox destination, and storage logs."
-    },
     "Build": {
       "failure": "Inspect the failing build or validation step, correct the source, and rerun CI."
     },

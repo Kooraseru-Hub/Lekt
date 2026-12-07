@@ -1,9 +1,0 @@
-{
-  "$schema": "../../../schemas/publishing/roblox.schema.json",
-  "enabled": false,
-  "mode": "rehearse",
-  "type": "Model",
-  "name": "Example",
-  "source": "source/Example.luau",
-  "assetId": null
-}
