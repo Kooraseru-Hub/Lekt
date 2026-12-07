@@ -1,3 +1,3 @@
-# Project topic
+# Lekt
 
-Write the initial DevForum topic here. No remote destination is required for authoring.
+Three-valued logic and 32-bit operations for Luau.

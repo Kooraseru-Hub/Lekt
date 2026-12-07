@@ -1,6 +1,6 @@
 {
   "$schema": "../../../schemas/publishing/navigation.schema.json",
-  "title": "Template",
+  "title": "Lekt",
   "searchLabel": "Search documentation",
   "items": [
     {
@@ -23,7 +23,7 @@
           "label": "Libraries",
           "children": [
             {
-              "page": "reference-example"
+              "page": "reference-lekt"
             }
           ]
         }

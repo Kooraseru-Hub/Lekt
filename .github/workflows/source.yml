@@ -117,34 +117,20 @@ jobs:
         run: python3 .github/components/distribution/source-targets.py
   publish:
     name: Publish accepted source
-    needs: [required, shared-app, destinations, benchmark]
+    needs: [required, shared-app, destinations]
     if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch && needs.required.result == 'success' && needs.shared-app.result == 'success' && needs.destinations.result == 'success' }}
     uses: ./.github/workflows/github.yml
     permissions:
       contents: write
-      pages: write
-      id-token: write
     with:
       target: source
-      benchmark_publication: ${{ needs.benchmark.outputs.publication }}
       source_targets: ${{ needs.destinations.outputs.targets }}
       revision: ${{ github.sha }}
       confirmed: true
-  benchmark:
-    name: Benchmark
-    needs: required
-    if: github.ref_name == github.event.repository.default_branch
-    uses: ./.github/workflows/benchmark.yml
-    permissions:
-      contents: read
-    secrets:
-      ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
-      RCLONE_OAUTH: ${{ secrets.RCLONE_OAUTH }}
-      RCLONE_CLIENT_SECRET: ${{ secrets.RCLONE_CLIENT_SECRET }}
   report:
     name: execution report
     if: ${{ always() }}
-    needs: [validate, build, required, shared-app, destinations, publish, benchmark]
+    needs: [validate, build, required, shared-app, destinations, publish]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

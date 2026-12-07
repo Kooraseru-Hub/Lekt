@@ -21,35 +21,15 @@
       "entry": "review-resolve.test.cjs",
       "timeoutSeconds": 120
     },
-    "benchmark": {
-      "runtime": "node",
-      "entry": "benchmark.test.cjs",
-      "timeoutSeconds": 60
-    },
     "roblox-build": {
       "runtime": "node",
       "entry": "roblox-build.test.cjs",
       "timeoutSeconds": 60
     },
-    "pr-benchmark": {
+    "lekt": {
       "runtime": "node",
-      "entry": "pr-benchmark.test.cjs",
+      "entry": "lekt.test.cjs",
       "timeoutSeconds": 60
-    },
-    "auto-pr-benchmark": {
-      "runtime": "node",
-      "entry": "auto-pr-benchmark.test.cjs",
-      "timeoutSeconds": 60
-    },
-    "pr-luau": {
-      "runtime": "node",
-      "entry": "pr-luau.test.cjs",
-      "timeoutSeconds": 60
-    },
-    "benchmark-policy": {
-      "runtime": "node",
-      "entry": "benchmark-policy.test.cjs",
-      "timeoutSeconds": 90
     }
   }
 }

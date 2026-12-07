@@ -1,6 +1,6 @@
 {
-  "name": "Example",
+  "name": "Lekt",
   "sources": [
-    "source/Example.luau"
+    "source/Lekt.luau"
   ]
 }

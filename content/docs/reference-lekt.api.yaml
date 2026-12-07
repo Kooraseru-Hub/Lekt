@@ -1,0 +1,433 @@
+# yaml-language-server: $schema=../../schemas/content/api.schema.json
+name: Lekt
+type: library
+summary: Three-valued logic and 32-bit operations.
+description: Strong Kleene logic with unresolved bits.
+tags: []
+code_samples: []
+functions:
+  - name: Lekt.New
+    summary: "Constructs a frozen word with disjoint known-one and unknown masks."
+    parameters:
+      - name: "value"
+        type: "number"
+        default:
+        summary: "Input value."
+      - name: "unknownMask"
+        type: "number?"
+        default:
+        summary: "Unresolved bits."
+    returns:
+      - type: "Word"
+        summary: "Constructs a frozen word with disjoint known-one and unknown masks."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Not
+    summary: "Negates a truth value while preserving lekt."
+    parameters:
+      - name: "value"
+        type: "Truth"
+        default:
+        summary: "Input value."
+    returns:
+      - type: "Truth"
+        summary: "Negates a truth value while preserving lekt."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.And
+    summary: "Returns false if either operand is false, lekt if unresolved, or true."
+    parameters:
+      - name: "left"
+        type: "Truth"
+        default:
+        summary: "Input left."
+      - name: "right"
+        type: "Truth"
+        default:
+        summary: "Input right."
+    returns:
+      - type: "Truth"
+        summary: "Returns false if either operand is false, lekt if unresolved, or true."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Or
+    summary: "Returns true if either operand is true, lekt if unresolved, or false."
+    parameters:
+      - name: "left"
+        type: "Truth"
+        default:
+        summary: "Input left."
+      - name: "right"
+        type: "Truth"
+        default:
+        summary: "Input right."
+    returns:
+      - type: "Truth"
+        summary: "Returns true if either operand is true, lekt if unresolved, or false."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Xor
+    summary: "Returns whether two resolved truth values differ."
+    parameters:
+      - name: "left"
+        type: "Truth"
+        default:
+        summary: "Input left."
+      - name: "right"
+        type: "Truth"
+        default:
+        summary: "Input right."
+    returns:
+      - type: "Truth"
+        summary: "Returns whether two resolved truth values differ."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Nand
+    summary: "Negates and of two truth values."
+    parameters:
+      - name: "left"
+        type: "Truth"
+        default:
+        summary: "Input left."
+      - name: "right"
+        type: "Truth"
+        default:
+        summary: "Input right."
+    returns:
+      - type: "Truth"
+        summary: "Negates and of two truth values."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Nor
+    summary: "Negates or of two truth values."
+    parameters:
+      - name: "left"
+        type: "Truth"
+        default:
+        summary: "Input left."
+      - name: "right"
+        type: "Truth"
+        default:
+        summary: "Input right."
+    returns:
+      - type: "Truth"
+        summary: "Negates or of two truth values."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Xnor
+    summary: "Negates xor of two truth values."
+    parameters:
+      - name: "left"
+        type: "Truth"
+        default:
+        summary: "Input left."
+      - name: "right"
+        type: "Truth"
+        default:
+        summary: "Input right."
+    returns:
+      - type: "Truth"
+        summary: "Negates xor of two truth values."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Implies
+    summary: "Returns material implication under strong Kleene logic."
+    parameters:
+      - name: "left"
+        type: "Truth"
+        default:
+        summary: "Input left."
+      - name: "right"
+        type: "Truth"
+        default:
+        summary: "Input right."
+    returns:
+      - type: "Truth"
+        summary: "Returns material implication under strong Kleene logic."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Bnot
+    summary: "Negates known bits while preserving unknown bits."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+    returns:
+      - type: "Word"
+        summary: "Negates known bits while preserving unknown bits."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Band
+    summary: "Computes the bitwise conjunction of zero or more words."
+    parameters:
+      - name: "..."
+        type: "Word"
+        default:
+        summary: "Input words."
+    returns:
+      - type: "Word"
+        summary: "Computes the bitwise conjunction of zero or more words."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Bor
+    summary: "Computes bitwise disjunction of zero or more words."
+    parameters:
+      - name: "..."
+        type: "Word"
+        default:
+        summary: "Input words."
+    returns:
+      - type: "Word"
+        summary: "Computes bitwise disjunction of zero or more words."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Bxor
+    summary: "Computes bitwise exclusive disjunction of zero or more words."
+    parameters:
+      - name: "..."
+        type: "Word"
+        default:
+        summary: "Input words."
+    returns:
+      - type: "Word"
+        summary: "Computes bitwise exclusive disjunction of zero or more words."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Bnand
+    summary: "Negates the Band result."
+    parameters:
+      - name: "..."
+        type: "Word"
+        default:
+        summary: "Input words."
+    returns:
+      - type: "Word"
+        summary: "Negates the Band result."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Bnor
+    summary: "Negates the Bor result."
+    parameters:
+      - name: "..."
+        type: "Word"
+        default:
+        summary: "Input words."
+    returns:
+      - type: "Word"
+        summary: "Negates the Bor result."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Bxnor
+    summary: "Negates the Bxor result."
+    parameters:
+      - name: "..."
+        type: "Word"
+        default:
+        summary: "Input words."
+    returns:
+      - type: "Word"
+        summary: "Negates the Bxor result."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Btest
+    summary: "Returns whether the conjunction has at least one set bit."
+    parameters:
+      - name: "..."
+        type: "Word"
+        default:
+        summary: "Input words."
+    returns:
+      - type: "Truth"
+        summary: "Returns whether the conjunction has at least one set bit."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Lshift
+    summary: "Shifts left, filling vacated bits with known zeroes."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+      - name: "displacement"
+        type: "number"
+        default:
+        summary: "Shift or rotation distance."
+    returns:
+      - type: "Word"
+        summary: "Shifts left, filling vacated bits with known zeroes."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Rshift
+    summary: "Shifts right, filling vacated bits with known zeroes."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+      - name: "displacement"
+        type: "number"
+        default:
+        summary: "Shift or rotation distance."
+    returns:
+      - type: "Word"
+        summary: "Shifts right, filling vacated bits with known zeroes."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Arshift
+    summary: "Shifts right, extending the sign bit even when it is unresolved."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+      - name: "displacement"
+        type: "number"
+        default:
+        summary: "Shift or rotation distance."
+    returns:
+      - type: "Word"
+        summary: "Shifts right, extending the sign bit even when it is unresolved."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Lrotate
+    summary: "Rotates left while preserving each bit state."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+      - name: "displacement"
+        type: "number"
+        default:
+        summary: "Shift or rotation distance."
+    returns:
+      - type: "Word"
+        summary: "Rotates left while preserving each bit state."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Rrotate
+    summary: "Rotates right while preserving each bit state."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+      - name: "displacement"
+        type: "number"
+        default:
+        summary: "Shift or rotation distance."
+    returns:
+      - type: "Word"
+        summary: "Rotates right while preserving each bit state."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Extract
+    summary: "Extracts a field at a zero-based offset with a default width of one."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+      - name: "field"
+        type: "number"
+        default:
+        summary: "Zero-based field offset."
+      - name: "width"
+        type: "number?"
+        default:
+        summary: "Field width; defaults to one."
+    returns:
+      - type: "Word"
+        summary: "Extracts a field at a zero-based offset with a default width of one."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Replace
+    summary: "Replaces a field with the low bits of another word."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+      - name: "replacement"
+        type: "Word"
+        default:
+        summary: "Input replacement."
+      - name: "field"
+        type: "number"
+        default:
+        summary: "Zero-based field offset."
+      - name: "width"
+        type: "number?"
+        default:
+        summary: "Field width; defaults to one."
+    returns:
+      - type: "Word"
+        summary: "Replaces a field with the low bits of another word."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Byteswap
+    summary: "Reverses the order of the four bytes in a word."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+    returns:
+      - type: "Word"
+        summary: "Reverses the order of the four bytes in a word."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Countlz
+    summary: "Returns the leading zero count if all resolutions agree."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+    returns:
+      - type: "number | \"lekt\""
+        summary: "Returns the leading zero count if all resolutions agree."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+  - name: Lekt.Countrz
+    summary: "Returns the trailing zero count if all resolutions agree."
+    parameters:
+      - name: "word"
+        type: "Word"
+        default:
+        summary: "Input word."
+    returns:
+      - type: "number | \"lekt\""
+        summary: "Returns the trailing zero count if all resolutions agree."
+    tags: []
+    code_samples: []
+    deprecation_message: ''
+methods: []
+sampleDefinitions: {}
