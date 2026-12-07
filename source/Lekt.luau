@@ -5,8 +5,8 @@
 
 export type Truth = boolean | "lekt"
 export type Word = {
-	Value: number,
-	Unknown: number,
+	read Value: number,
+	read Unknown: number,
 }
 
 --# Constants
