@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "checks": {
+    "content": {
+      "runtime": "node",
+      "entry": "content.test.cjs",
+      "timeoutSeconds": 120
+    },
+    "test-discovery": {
+      "runtime": "node",
+      "entry": "test-discovery.test.cjs",
+      "timeoutSeconds": 120
+    },
+    "review-publisher": {
+      "runtime": "node",
+      "entry": "review-publisher.test.cjs",
+      "timeoutSeconds": 120
+    },
+    "review-resolver": {
+      "runtime": "node",
+      "entry": "review-resolve.test.cjs",
+      "timeoutSeconds": 120
+    },
+    "benchmark": {
+      "runtime": "node",
+      "entry": "benchmark.test.cjs",
+      "timeoutSeconds": 60
+    },
+    "roblox-build": {
+      "runtime": "node",
+      "entry": "roblox-build.test.cjs",
+      "timeoutSeconds": 60
+    },
+    "pr-benchmark": {
+      "runtime": "node",
+      "entry": "pr-benchmark.test.cjs",
+      "timeoutSeconds": 60
+    },
+    "auto-pr-benchmark": {
+      "runtime": "node",
+      "entry": "auto-pr-benchmark.test.cjs",
+      "timeoutSeconds": 60
+    },
+    "pr-luau": {
+      "runtime": "node",
+      "entry": "pr-luau.test.cjs",
+      "timeoutSeconds": 60
+    },
+    "benchmark-policy": {
+      "runtime": "node",
+      "entry": "benchmark-policy.test.cjs",
+      "timeoutSeconds": 90
+    }
+  }
+}

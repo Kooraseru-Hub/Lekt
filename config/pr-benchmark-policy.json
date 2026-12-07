@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "trust": "repository-role",
+  "thresholds": {
+    "example.seconds": 1.2
+  }
+}
